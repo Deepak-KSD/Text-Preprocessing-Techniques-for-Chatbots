@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Preprocessing Techniques for Chatbots</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #f3f5f9;
+      --text-main: #1f2937;
+      --text-soft: #4b5563;
+      --surface: #ffffff;
+      --surface-border: #e5e7eb;
+      --shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      --accent: #0f4c81;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Poppins", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-main);
+      line-height: 1.65;
+      padding: clamp(0.75rem, 1.8vw, 1.5rem);
+    }
+
+    section {
+      min-height: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(0.35rem, 1.2vw, 0.75rem) 0;
+      position: relative;
+      overflow: visible;
+    }
+
+    .site-header {
+      width: min(100%, 980px);
+      margin: 0 auto 0.7rem;
+      background: #000000;
+      border: 1px solid #000000;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 0.8rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      color: #f3f4f6;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.3rem 0.55rem;
+      border-radius: 8px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .site-nav a:hover {
+      background: #1f2937;
+      color: #ffffff;
+    }
+
+    .site-footer {
+      width: min(100%, 980px);
+      margin: 0.8rem auto 0;
+      background: #000000;
+      border: 1px solid #000000;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 0.85rem 1rem;
+      text-align: center;
+      color: #f3f4f6;
+      font-size: 0.88rem;
+    }
+
+    .content {
+      width: min(100%, 980px);
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 14px;
+      padding: clamp(1rem, 2vw, 1.35rem);
+      box-shadow: var(--shadow);
+      animation: fadeUp 500ms ease both;
+    }
+
+    h1, h2 {
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      margin-bottom: 0.6rem;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.4vw, 2.4rem);
+      font-weight: 700;
+      text-wrap: balance;
+      color: #111827;
+    }
+
+    h2 {
+      font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+      font-weight: 600;
+      color: #111827;
+    }
+
+    p {
+      font-size: clamp(0.95rem, 1.2vw, 1.03rem);
+      color: var(--text-soft);
+      max-width: 85ch;
+      margin: 0.55rem 0 0;
+    }
+
+    ul {
+      list-style: none;
+      margin-top: 1rem;
+      text-align: left;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    li {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      color: #374151;
+      font-size: 0.98rem;
+    }
+
+    .hero {
+      background: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.4vw, 1.08rem);
+      font-weight: 400;
+      color: var(--accent);
+      margin-top: 0.5rem;
+    }
+
+    .definition {
+      background: transparent;
+    }
+
+    .process {
+      background: transparent;
+    }
+
+    .steps {
+      margin-top: 1.4rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      text-align: left;
+    }
+
+    .step {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.95rem 0.95rem 1rem;
+      transition: transform 220ms ease, background-color 220ms ease;
+      animation: fadeUp 500ms ease both;
+    }
+
+    .step:nth-child(1) { animation-delay: 60ms; }
+    .step:nth-child(2) { animation-delay: 120ms; }
+    .step:nth-child(3) { animation-delay: 180ms; }
+    .step:nth-child(4) { animation-delay: 240ms; }
+    .step:nth-child(5) { animation-delay: 300ms; }
+    .step:nth-child(6) { animation-delay: 360ms; }
+
+    .step:hover {
+      transform: translateY(-2px);
+      background: #f1f5f9;
+    }
+
+    .step h3 {
+      font-size: 1.06rem;
+      margin-bottom: 0.35rem;
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .step p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #4b5563;
+    }
+
+    .components {
+      background: transparent;
+    }
+
+    .architecture {
+      background: transparent;
+    }
+
+    .approach {
+      background: transparent;
+    }
+
+    .tech {
+      background: transparent;
+    }
+
+    .challenges {
+      background: transparent;
+    }
+
+    .future {
+      background: transparent;
+    }
+
+    .conclusion {
+      background: transparent;
+    }
+
+    .conclusion p strong {
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .flow {
+      margin-top: 1.2rem;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .flow-step {
+      background: #f8fafc;
+      border: 1px solid #dbe1ea;
+      border-radius: 12px;
+      padding: 0.75rem 0.6rem;
+      font-size: 0.86rem;
+      text-align: center;
+      color: #111827;
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeUp 500ms ease both;
+    }
+
+    .split {
+      margin-top: 1.1rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      text-align: left;
+    }
+
+    .split .step h3 {
+      margin-bottom: 0.45rem;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .flow {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      section {
+        padding: 0.3rem 0;
+      }
+
+      .site-header {
+        padding: 0.7rem 0.8rem;
+        gap: 0.55rem;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .site-nav {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .content {
+        padding: 0.95rem 0.85rem;
+        border-radius: 12px;
+      }
+
+      .steps {
+        grid-template-columns: 1fr;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">Chatbot NLP Guide</div>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#definition">Definition</a>
+      <a href="#components">Techniques</a>
+      <a href="#architecture">Pipeline</a>
+      <a href="#conclusion">Conclusion</a>
+    </nav>
+  </header>
+
+  <section id="hero" class="hero">
+    <div class="content">
+      <h1>Text Preprocessing Techniques for Chatbots</h1>
+      <p class="hero-subtitle">Clean text, sharper intent: the key to smarter chatbot intelligence.</p>
+    </div>
+  </section>
+
+  <section id="definition" class="definition">
+    <div class="content">
+      <h2>What Is Text Preprocessing?</h2>
+      <p>
+        Text preprocessing is the foundational NLP stage where raw user messages are cleaned, standardized, and transformed before a chatbot interprets them.
+        Real-world text often includes spelling variation, symbols, noise, and inconsistent formatting.
+        Preprocessing reduces this noise so intent classification and entity recognition become more accurate and reliable.
+      </p>
+    </div>
+  </section>
+
+  <section id="process" class="process">
+    <div class="content">
+      <h2>Why It Matters for Chatbots</h2>
+      <p>
+        Better preprocessing directly improves chatbot intelligence.
+        When inputs are normalized, models generalize better, confusion between similar phrases decreases,
+        and response quality improves in both scripted and generative conversational systems.
+      </p>
+    </div>
+  </section>
+
+  <section id="components" class="components">
+    <div class="content">
+      <h2>Core Preprocessing Techniques</h2>
+      <div class="steps">
+        <article class="step">
+          <h3>Tokenization</h3>
+          <p>
+            Breaks input text into smaller units such as words, subwords, or sentences,
+            making the message computable for NLP pipelines.
+          </p>
+        </article>
+        <article class="step">
+          <h3>Stopword Removal</h3>
+          <p>
+            Removes frequent low-information words like "the", "is", and "and"
+            to focus on meaning-rich terms used for intent detection.
+          </p>
+        </article>
+        <article class="step">
+          <h3>Lowercasing</h3>
+          <p>
+            Converts all text to lowercase so words such as "Order" and "order"
+            are treated consistently by the model.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="architecture">
+    <div class="content">
+      <h2>Preprocessing Pipeline</h2>
+      <p>A robust chatbot usually applies preprocessing as a repeatable flow before any intent engine is called.</p>
+      <div class="flow" aria-label="Text preprocessing pipeline">
+        <div class="flow-step">User Input</div>
+        <div class="flow-step">Lowercasing</div>
+        <div class="flow-step">Punctuation Removal</div>
+        <div class="flow-step">Tokenization</div>
+        <div class="flow-step">Stopword Filtering</div>
+        <div class="flow-step">Normalized Text</div>
+      </div>
+
+      <div class="steps">
+        <article class="step">
+          <h3>1. Stemming</h3>
+          <p>
+            Reduces words to root-like forms such as "playing" to "play".
+            This is lightweight and fast, though sometimes less linguistically precise.
+          </p>
+        </article>
+        <article class="step">
+          <h3>2. Lemmatization</h3>
+          <p>
+            Converts words to true dictionary base forms using grammar and context,
+            giving cleaner vocabulary for high-quality downstream understanding.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="approach" class="approach">
+    <div class="content">
+      <h2>Normalization Strategy</h2>
+      <div class="split">
+        <article class="step">
+          <h3>Rule-Based Preprocessing</h3>
+          <p>
+            Uses deterministic rules and regex patterns to clean text.
+            It is easy to debug and effective for domain-specific chatbots with predictable input patterns.
+          </p>
+        </article>
+        <article class="step">
+          <h3>Model-Aware Preprocessing</h3>
+          <p>
+            Adapts preprocessing to the tokenizer and model family in use.
+            It preserves semantic detail while still removing noise, balancing precision with performance.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="tech" class="tech">
+    <div class="content">
+      <h2>Key Processing Operations</h2>
+      <ul>
+        <li><strong>Punctuation Removal:</strong> Eliminates non-essential symbols that may distract intent models.</li>
+        <li><strong>Whitespace and Noise Cleanup:</strong> Normalizes repeated spaces, emojis, and irregular characters when needed.</li>
+        <li><strong>Text Normalization:</strong> Standardizes contractions, abbreviations, and variants into a consistent machine-friendly format.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="challenges" class="challenges">
+    <div class="content">
+      <h2>Engineering Challenges</h2>
+      <ul>
+        <li><strong>Over-Cleaning Risk:</strong> Excessive filtering can remove meaningful words and hurt context.</li>
+        <li><strong>Domain Vocabulary:</strong> Slang, product names, and abbreviations need custom normalization rules.</li>
+        <li><strong>Misspellings and Typos:</strong> User input noise must be corrected without changing user intent.</li>
+        <li><strong>Real-Time Constraints:</strong> Preprocessing must remain low-latency for responsive conversation.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="future" class="future">
+    <div class="content">
+      <h2>Future Scope</h2>
+      <p>
+        The next generation of chatbot preprocessing will combine symbolic rules with adaptive language models,
+        automatically learning better normalization patterns from user interactions.
+        This will improve robustness for noisy, informal, and multimodal conversational input.
+      </p>
+    </div>
+  </section>
+
+  <section id="conclusion" class="conclusion">
+    <div class="content">
+      <h2>Conclusion</h2>
+      <p>
+        Text preprocessing is not a minor cleanup step, it is a strategic layer that shapes chatbot intelligence.
+        When tokenization, stopword removal, stemming, lemmatization, lowercasing, and punctuation handling are designed well,
+        chatbots understand intent faster, respond more accurately, and deliver a more natural user experience.
+      </p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    Text Preprocessing Techniques for Chatbots | Professional Single-Page Website
+  </footer>
+</body>
+</html>
